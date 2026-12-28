@@ -6,6 +6,7 @@ use twilight_model::id::marker::ChannelMarker;
 pub struct Config {
     discord_token: String,
     log_channel: Option<u64>,
+    nsfw_channel: Option<u64>,
 }
 
 impl Config {
@@ -15,6 +16,7 @@ impl Config {
         Ok(Self {
             discord_token: var("DISCORD_TOKEN")?,
             log_channel: var("LOG_CHANNEL").ok().and_then(|s| s.parse().ok()),
+            nsfw_channel: var("NSFW_CHANNEL").ok().and_then(|s| s.parse().ok()),
         })
     }
 
@@ -24,5 +26,9 @@ impl Config {
 
     pub(crate) fn log_channel(&self) -> Option<Id<ChannelMarker>> {
         self.log_channel.and_then(|v| Id::new_checked(v))
+    }
+
+    pub(crate) fn nsfw_channel(&self) -> Option<Id<ChannelMarker>> {
+        self.nsfw_channel.and_then(|v| Id::new_checked(v))
     }
 }

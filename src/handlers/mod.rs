@@ -2,11 +2,15 @@ use std::str::SplitWhitespace;
 use tracing::error;
 use twilight_model::gateway::payload::incoming::MessageCreate;
 use crate::handlers::command::Command;
+use crate::handlers::feets::Feets;
 use crate::handlers::vanish::Vanish;
+use crate::handlers::washing::Washing;
 use crate::state::SharedAppState;
 
-pub mod vanish;
+mod vanish;
 mod command;
+mod feets;
+mod washing;
 
 fn try_parse<C: Command>(cmd_str: &str, args: SplitWhitespace<'_>) -> Option<C> {
     if C::matches(cmd_str) {
@@ -30,7 +34,15 @@ pub fn dispatch_message_create(state: SharedAppState, msg: MessageCreate) {
         return;
     };
 
-    if let Some(cmd) = try_parse::<Vanish>(cmd_str, parts) {
+    if let Some(cmd) = try_parse::<Vanish>(cmd_str, parts.clone()) {
+        spawn_command(cmd, state, msg);
+        return;
+    }
+    if let Some(cmd) = try_parse::<Feets>(cmd_str, parts.clone()) {
+        spawn_command(cmd, state, msg);
+        return;
+    }
+    if let Some(cmd) = try_parse::<Washing>(cmd_str, parts.clone()) {
         spawn_command(cmd, state, msg);
         return;
     }
