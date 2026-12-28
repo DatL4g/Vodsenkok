@@ -1,8 +1,11 @@
 use std::env::{var, VarError};
+use twilight_model::id::Id;
+use twilight_model::id::marker::ChannelMarker;
 
 #[derive(Clone)]
 pub struct Config {
-    discord_token: String
+    discord_token: String,
+    log_channel: Option<u64>,
 }
 
 impl Config {
@@ -11,10 +14,15 @@ impl Config {
 
         Ok(Self {
             discord_token: var("DISCORD_TOKEN")?,
+            log_channel: var("LOG_CHANNEL").ok().and_then(|s| s.parse().ok()),
         })
     }
 
     pub(crate) fn token(&self) -> String {
         self.discord_token.clone()
+    }
+
+    pub(crate) fn log_channel(&self) -> Option<Id<ChannelMarker>> {
+        self.log_channel.and_then(|v| Id::new_checked(v))
     }
 }
