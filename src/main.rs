@@ -76,11 +76,7 @@ fn dispatch_event(state: SharedAppState, event: Event) {
                 return;
             }
 
-            if handlers::parse_vanish_command(&msg.content).is_some() {
-                tokio::spawn(async move {
-                    handlers::handle_message_create(state, *msg).await;
-                });
-            }
+            handlers::dispatch_message_create(state, *msg);
         }
         _ => {}
     }
