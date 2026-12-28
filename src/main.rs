@@ -1,0 +1,87 @@
+mod config;
+mod state;
+mod error;
+mod handlers;
+
+use std::error::Error;
+use std::sync::Arc;
+use tracing::{error, info};
+use tracing_subscriber::EnvFilter;
+use twilight_gateway::{EventTypeFlags, Shard, StreamExt};
+use twilight_model::gateway::{Intents, ShardId};
+use twilight_model::gateway::event::Event;
+use crate::config::Config;
+use crate::state::{AppState, SharedAppState};
+
+#[tokio::main]
+async fn main() -> Result<(), Box<dyn Error + Send + Sync>> {
+    let _ = rustls::crypto::aws_lc_rs::default_provider().install_default();
+
+    tracing_subscriber::fmt()
+        .with_env_filter(
+            EnvFilter::try_from_default_env().unwrap_or_else(|_| EnvFilter::new("info")),
+        )
+        .init();
+
+    let config = Config::from_env()?;
+    let state = AppState::init(config).await?;
+    info!("State initialized.");
+
+    let intents = Intents::GUILD_MESSAGES | Intents::MESSAGE_CONTENT;
+    let mut shard = Shard::new(ShardId::ONE, state.config.token(), intents);
+
+    let shutdown = tokio::signal::ctrl_c();
+    tokio::pin!(shutdown);
+
+    let flags = EventTypeFlags::READY
+        | EventTypeFlags::MESSAGE_CREATE
+        | EventTypeFlags::MESSAGE_DELETE
+        | EventTypeFlags::MESSAGE_DELETE_BULK;
+
+    loop {
+        tokio::select! {
+            _ = &mut shutdown => {
+                info!("Shutting down...");
+                break;
+            }
+            maybe_event = shard.next_event(flags) => {
+                let Some(item) = maybe_event else {
+                    info!("Gateway-Stream ended");
+                    break;
+                };
+
+                match item {
+                    Ok(event) => {
+                        state.standby.process(&event);
+                        state.message_cache.update(&event);
+                        dispatch_event(Arc::clone(&state), event);
+                    }
+                    Err(error) => error!(?error, "Gateway-Error"),
+                }
+            }
+        }
+    }
+
+    info!("Shutdown complete");
+    Ok(())
+}
+
+fn dispatch_event(state: SharedAppState, event: Event) {
+    match event {
+        Event::Ready(ready) => {
+            info!(user = %ready.user.name, "Bot ist online");
+        }
+        Event::MessageCreate(msg) => {
+            if msg.author.bot {
+                return;
+            }
+
+            if handlers::parse_vanish_command(&msg.content).is_some() {
+                tokio::spawn(async move {
+                    handlers::handle_message_create(state, *msg).await;
+                });
+            }
+        }
+        _ => {}
+    }
+}
