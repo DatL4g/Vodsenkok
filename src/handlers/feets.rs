@@ -2,10 +2,10 @@ use std::str::SplitWhitespace;
 use tracing::info;
 use twilight_model::channel::message::{AllowedMentions, MentionType};
 use twilight_model::gateway::payload::incoming::MessageCreate;
-use twilight_model::id::Id;
 use crate::error::BotResult;
 use crate::handlers::command::Command;
 use crate::state::SharedAppState;
+use crate::utils::Utils;
 
 pub struct Feets {
     pub target: String
@@ -41,7 +41,7 @@ impl Command for Feets {
             return Ok(());
         }
 
-        let image = if trigger.author.id == Id::new(692739680143147078) {
+        let image = if Utils::from_nick(&trigger) {
             "https://static2.klipy.com/ii/d7aec6f6f171607374b2065c836f92f4/90/8b/FvjdF5DX.gif"
         } else {
             "https://static.klipy.com/ii/e7539ef2aad336edaa067c28ee130b3c/5b/82/5qAmEEdxGSsanGZFCtuz.gif"

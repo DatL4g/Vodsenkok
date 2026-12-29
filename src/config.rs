@@ -31,4 +31,7 @@ impl Config {
     pub(crate) fn nsfw_channel(&self) -> Option<Id<ChannelMarker>> {
         self.nsfw_channel.and_then(|v| Id::new_checked(v))
     }
+
+    pub fn nick() -> u64 { 692739680143147078 }
+    pub fn jeff() -> u64 { 656511085020708904 }
 }

@@ -7,6 +7,7 @@ use twilight_model::id::marker::UserMarker;
 use crate::error::BotResult;
 use crate::handlers::command::Command;
 use crate::state::SharedAppState;
+use crate::utils::Utils;
 
 const MIN_PRICE: u64 = 100;
 const MAX_PRICE: u64 = 10_000;
@@ -24,7 +25,7 @@ impl Command for Washing {
             return None;
         }
 
-        let target = parse_user_mention(arg)?;
+        let target = Utils::parse_user_mention(arg)?;
         Some(Self { target })
     }
 
@@ -33,7 +34,7 @@ impl Command for Washing {
             return Ok(());
         }
 
-        let price = random_range(MIN_PRICE, MAX_PRICE);
+        let price = Utils::random_range(MIN_PRICE, MAX_PRICE);
         let content = format!("<@{}> Das macht dann bitte {price} Euro", self.target);
 
         state.discord
@@ -44,17 +45,4 @@ impl Command for Washing {
 
         Ok(())
     }
-}
-
-fn parse_user_mention(s: &str) -> Option<Id<UserMarker>> {
-    let inner = s.strip_prefix("<@")?.strip_suffix('>')?;
-    let id_str = inner.strip_prefix('!').unwrap_or(inner);
-    let raw: u64 = id_str.parse().ok()?;
-    Id::new_checked(raw)
-}
-
-fn random_range(min: u64, max: u64) -> u64 {
-    let span = max - min + 1;
-    let hash = RandomState::new().hash_one(min ^ max);
-    min + (hash % span)
 }
