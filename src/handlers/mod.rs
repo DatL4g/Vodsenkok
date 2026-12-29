@@ -27,6 +27,10 @@ fn try_parse<C: Command>(cmd_str: &str, args: SplitWhitespace<'_>) -> Option<C> 
 }
 
 fn spawn_command<C: Command>(command: C, state: SharedAppState, msg: MessageCreate) {
+    if !C::is_channel_allowed(&state, msg.channel_id) {
+        return;
+    }
+
     tokio::spawn(async move {
         if let Err(err) = command.execute(state, msg).await {
             error!(?err, prefix = C::prefix(), name = C::NAME, "Command handler failed");

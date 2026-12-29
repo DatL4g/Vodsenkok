@@ -40,4 +40,24 @@ impl Utils {
     pub fn from_nick(msg: &MessageCreate) -> bool {
         Self::from_user(Config::nick(), msg)
     }
+
+    pub fn mentions_user_id(user: Id<UserMarker>, msg: &MessageCreate) -> bool {
+        msg.mentions.iter().any(|u| u.id == user)
+    }
+
+    pub fn mentions_user(user: u64, msg: &MessageCreate) -> bool {
+        let Some(user_id) = Id::new_checked(user) else {
+            return false;
+        };
+
+        Self::mentions_user_id(user_id, msg)
+    }
+
+    pub fn mentions_jeff(msg: &MessageCreate) -> bool {
+        Self::mentions_user(Config::jeff(), msg)
+    }
+
+    pub fn mentions_nick(msg: &MessageCreate) -> bool {
+        Self::mentions_user(Config::nick(), msg)
+    }
 }

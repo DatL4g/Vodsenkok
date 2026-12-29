@@ -1,5 +1,4 @@
 use std::str::SplitWhitespace;
-use tracing::info;
 use twilight_model::channel::message::{AllowedMentions, MentionType};
 use twilight_model::gateway::payload::incoming::MessageCreate;
 use crate::error::BotResult;
@@ -13,6 +12,7 @@ pub struct Feets {
 
 impl Command for Feets {
     const NAME: &'static str = "feets";
+    const NSFW: bool = true;
 
     fn parse(args: SplitWhitespace<'_>) -> Option<Self> {
         let mut target = String::new();
@@ -32,15 +32,6 @@ impl Command for Feets {
     }
 
     async fn execute(self, state: SharedAppState, trigger: MessageCreate) -> BotResult<()> {
-        let Some(nsfw) = state.config.nsfw_channel() else {
-            info!("NSFW Channel not found");
-            return Ok(());
-        };
-
-        if trigger.channel_id != nsfw {
-            return Ok(());
-        }
-
         let image = if Utils::from_nick(&trigger) {
             "https://static2.klipy.com/ii/d7aec6f6f171607374b2065c836f92f4/90/8b/FvjdF5DX.gif"
         } else {
