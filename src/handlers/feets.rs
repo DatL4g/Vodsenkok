@@ -32,7 +32,7 @@ impl Command for Feets {
     }
 
     async fn execute(self, state: SharedAppState, trigger: MessageCreate) -> BotResult<()> {
-        let image = if Utils::from_nick(&trigger) {
+        let image = if Utils::from_nick(&trigger) && Utils::random() {
             "https://static2.klipy.com/ii/d7aec6f6f171607374b2065c836f92f4/90/8b/FvjdF5DX.gif"
         } else {
             "https://static.klipy.com/ii/e7539ef2aad336edaa067c28ee130b3c/5b/82/5qAmEEdxGSsanGZFCtuz.gif"

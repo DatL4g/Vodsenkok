@@ -13,6 +13,10 @@ impl Utils {
         min + (hash % span)
     }
 
+    pub fn random() -> bool {
+        RandomState::new().hash_one(0u8) & 1 == 0
+    }
+
     pub fn parse_user_mention(s: &str) -> Option<Id<UserMarker>> {
         let inner = s.strip_prefix("<@")?.strip_suffix('>')?;
         let id_str = inner.strip_prefix('!').unwrap_or(inner);
@@ -41,6 +45,18 @@ impl Utils {
         Self::from_user(Config::nick(), msg)
     }
 
+    pub fn from_mina(msg: &MessageCreate) -> bool {
+        Self::from_user(Config::mina(), msg)
+    }
+
+    pub fn from_cole(msg: &MessageCreate) -> bool {
+        Self::from_user(Config::cole(), msg)
+    }
+
+    pub fn from_aki(msg: &MessageCreate) -> bool {
+        Self::from_user(Config::aki(), msg)
+    }
+
     pub fn mentions_user_id(user: Id<UserMarker>, msg: &MessageCreate) -> bool {
         msg.mentions.iter().any(|u| u.id == user)
     }
@@ -59,5 +75,17 @@ impl Utils {
 
     pub fn mentions_nick(msg: &MessageCreate) -> bool {
         Self::mentions_user(Config::nick(), msg)
+    }
+
+    pub fn mentions_mina(msg: &MessageCreate) -> bool {
+        Self::mentions_user(Config::mina(), msg)
+    }
+
+    pub fn mentions_cole(msg: &MessageCreate) -> bool {
+        Self::mentions_user(Config::cole(), msg)
+    }
+
+    pub fn mentions_aki(msg: &MessageCreate) -> bool {
+        Self::mentions_user(Config::aki(), msg)
     }
 }

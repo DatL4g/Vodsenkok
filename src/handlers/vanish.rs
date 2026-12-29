@@ -117,7 +117,7 @@ fn build_log_embed(
         }
 
         description.push_str(content);
-        description.push_str("\n\n");
+        description.push_str("\n");
     }
 
     if description.is_empty() {
