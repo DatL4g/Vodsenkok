@@ -7,7 +7,11 @@ use crate::handlers::cuck::Cuck;
 use crate::handlers::feets::Feets;
 use crate::handlers::froggie::Froggie;
 use crate::handlers::jeff::Jeff;
+use crate::handlers::ju::Ju;
 use crate::handlers::katy::Katy;
+use crate::handlers::kraugl::Kraugl;
+use crate::handlers::nick::Nick;
+use crate::handlers::six_seven::SixSeven;
 use crate::handlers::vanish::Vanish;
 use crate::handlers::washing::Washing;
 use crate::state::SharedAppState;
@@ -21,6 +25,10 @@ mod aki;
 mod froggie;
 mod jeff;
 mod katy;
+mod nick;
+mod ju;
+mod kraugl;
+mod six_seven;
 
 fn try_parse<C: Command>(cmd_str: &str, args: SplitWhitespace<'_>) -> Option<C> {
     if C::matches(cmd_str) {
@@ -77,6 +85,22 @@ pub fn dispatch_message_create(state: SharedAppState, msg: MessageCreate) {
         return;
     }
     if let Some(cmd) = try_parse::<Katy>(cmd_str, parts.clone()) {
+        spawn_command(cmd, state, msg);
+        return;
+    }
+    if let Some(cmd) = try_parse::<Nick>(cmd_str, parts.clone()) {
+        spawn_command(cmd, state, msg);
+        return;
+    }
+    if let Some(cmd) = try_parse::<Ju>(cmd_str, parts.clone()) {
+        spawn_command(cmd, state, msg);
+        return;
+    }
+    if let Some(cmd) = try_parse::<Kraugl>(cmd_str, parts.clone()) {
+        spawn_command(cmd, state, msg);
+        return;
+    }
+    if let Some(cmd) = try_parse::<SixSeven>(cmd_str, parts.clone()) {
         spawn_command(cmd, state, msg);
         return;
     }
