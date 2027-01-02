@@ -16,8 +16,7 @@ impl Command for Aki {
     }
 
     async fn execute(self, state: SharedAppState, trigger: MessageCreate) -> BotResult<()> {
-        let boost = Utils::from_jeff(&trigger);
-        let content = match Self::roll_outcome(boost) {
+        let content = match Self::roll_outcome() {
             Outcome::Mommy => {
                 let aki = state.emoji("Aki");
                 let gooning = state.emoji("GOONING");
@@ -43,17 +42,13 @@ impl Command for Aki {
 }
 
 trait AkiExt {
-    fn roll_outcome(boost_mommy: bool) -> Outcome;
+    fn roll_outcome() -> Outcome;
 }
 
 impl AkiExt for Aki {
-    fn roll_outcome(boost_mommy: bool) -> Outcome {
+    fn roll_outcome() -> Outcome {
         let roll = Utils::random_range(0, 99);
-        let (w1, w2) = if boost_mommy {
-            (60, 20)
-        } else {
-            (33, 33)
-        };
+        let (w1, w2) = (33, 33);
 
         if roll < w1 {
             Outcome::Mommy

@@ -14,6 +14,7 @@ use twilight_model::gateway::{Intents, ShardId};
 use twilight_model::gateway::event::Event;
 use twilight_model::gateway::payload::incoming::GuildCreate;
 use crate::config::Config;
+use crate::handlers::reaction::Reaction;
 use crate::state::{AppState, SharedAppState};
 
 #[tokio::main]
@@ -33,6 +34,7 @@ async fn main() -> Result<(), Box<dyn Error + Send + Sync>> {
     let intents = Intents::GUILDS
         | Intents::GUILD_EMOJIS_AND_STICKERS
         | Intents::GUILD_MESSAGES
+        | Intents::GUILD_MESSAGE_REACTIONS
         | Intents::MESSAGE_CONTENT;
     let mut shard = Shard::new(ShardId::ONE, state.config.token(), intents);
 
@@ -44,7 +46,8 @@ async fn main() -> Result<(), Box<dyn Error + Send + Sync>> {
         | EventTypeFlags::GUILD_EMOJIS_AND_STICKERS
         | EventTypeFlags::MESSAGE_CREATE
         | EventTypeFlags::MESSAGE_DELETE
-        | EventTypeFlags::MESSAGE_DELETE_BULK;
+        | EventTypeFlags::MESSAGE_DELETE_BULK
+        | EventTypeFlags::REACTION_REMOVE;
 
     loop {
         tokio::select! {
@@ -93,6 +96,10 @@ fn dispatch_event(state: SharedAppState, event: Event) {
             }
 
             handlers::dispatch_message_create(state, *msg);
+        }
+        Event::ReactionRemove(reaction_remove) => {
+            let reaction = *reaction_remove;
+            Reaction::removed(state, reaction);
         }
         _ => {}
     }

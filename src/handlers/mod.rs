@@ -29,6 +29,7 @@ mod nick;
 mod ju;
 mod kraugl;
 mod six_seven;
+pub mod reaction;
 
 fn try_parse<C: Command>(cmd_str: &str, args: SplitWhitespace<'_>) -> Option<C> {
     if C::matches(cmd_str) {
